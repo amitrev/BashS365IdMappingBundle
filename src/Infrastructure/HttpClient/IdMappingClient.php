@@ -28,7 +28,7 @@ final readonly class IdMappingClient implements IdMappingClientInterface
     public function forward(string $method, string $url, array $options = [], ?string $correlationId = null): S365Response
     {
         $headers = [
-            'Project' => $this->project,
+            'X-Project' => $this->project,
             'Accept' => 'application/json',
         ];
 

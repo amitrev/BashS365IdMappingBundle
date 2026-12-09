@@ -41,4 +41,30 @@ class IdMappingClientTest extends TestCase
 
         $this->assertSame('{"ok":true}', $s365Response->getContent());
     }
+
+    public function test_forward_sends_x_project_header(): void
+    {
+        $httpClient = $this->createMock(HttpClientInterface::class);
+
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getContent')->willReturn('{}');
+        $response->method('getHeaders')->willReturn([]);
+
+        $httpClient->expects($this->once())
+            ->method('request')
+            ->with(
+                'GET',
+                'endpoint',
+                $this->callback(function ($options) {
+                    return 'proj' === ($options['headers']['X-Project'] ?? null)
+                        && !isset($options['headers']['Project']);
+                }),
+            )
+            ->willReturn($response);
+
+        $client = new IdMappingClient($httpClient, $this->createMock(LoggerInterface::class), 'user', 'pass', 'proj');
+
+        $client->forward('GET', 'endpoint');
+    }
 }
